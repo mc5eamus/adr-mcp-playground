@@ -10,9 +10,9 @@ Greenfield workspace — no existing code, only `.github/`, `.vscode/`, and `pla
 
 ## Implementation State Tracker
 
-> **Current step:** Step 28 — Structured logging + observability
+> **Current step:** Step 29 — Backend test suite
 > **Status:** NOT STARTED
-> **Completed steps:** 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+> **Completed steps:** 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
 
 ---
 
@@ -404,13 +404,17 @@ Greenfield workspace — no existing code, only `.github/`, `.vscode/`, and `pla
 ## Phase 6 — Polish & Hardening (Steps 28–32)
 
 ### Step 28: Structured logging + observability
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Files created/modified:**
-- `backend/app/logging_config.py` — structlog or stdlib structured JSON logging
-- `backend/app/main.py` — attach request_id middleware
+- `backend/app/config.py` — added `log_level` setting
+- `backend/app/loggingConfig.py` — JSON formatter, request-ID ContextVar, logging setup
+- `backend/app/middleware/__init__.py` — middleware package
+- `backend/app/middleware/request_id.py` — ASGI middleware for request-ID correlation
+- `backend/app/middleware/access_log.py` — ASGI middleware for access logging
+- `backend/app/main.py` — wired logging setup and middleware registration
+- `backend/app/services/run_orchestrator.py` — structured log calls at step lifecycle
 - `backend/app/device/simulated_device.py` — log aspirate/dispense operations
-- `backend/app/services/run_orchestrator.py` — log step execution, validation failures
-- `backend/app/api/middleware/` — request/response logging middleware
+- `backend/app/services/audit_service.py` — log audit record creation
 
 **Depends on:** Steps 17, 22
 **Verify:** Run a simulation → structured JSON logs show request_id, operation, well references, durations
