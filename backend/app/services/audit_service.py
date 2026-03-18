@@ -1,7 +1,11 @@
+import logging
+
 from sqlalchemy.orm import Session
 
 from app.domain.audit_record import AuditRecord
 from app.persistence.repositories.audit_repository import AuditRepository
+
+logger = logging.getLogger(__name__)
 
 
 class AuditService:
@@ -20,6 +24,19 @@ class AuditService:
         after_state: dict | None = None,
         reason: str | None = None,
     ) -> AuditRecord:
+        logger.info(
+            "Audit: %s performed %s on %s/%s",
+            actor,
+            action_type,
+            target_entity,
+            target_id,
+            extra={
+                "actor": actor,
+                "action_type": action_type,
+                "target_entity": target_entity,
+                "target_id": str(target_id),
+            },
+        )
         record = AuditRecord(
             actor=actor,
             action_type=action_type,

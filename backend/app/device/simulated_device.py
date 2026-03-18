@@ -4,10 +4,13 @@ Implements DeviceProtocol with configurable timing and optional
 random error injection for testing error-handling paths.
 """
 
+import logging
 import random
 import time
 
 from app.domain.enums import DeviceStatus
+
+logger = logging.getLogger(__name__)
 
 
 class SimulatedDevice:
@@ -36,11 +39,13 @@ class SimulatedDevice:
     def connect(self) -> None:
         self._connected = True
         self._status = DeviceStatus.IDLE
+        logger.info("Device '%s' connected", self._name)
 
     def disconnect(self) -> None:
         self._connected = False
         self._status = DeviceStatus.OFFLINE
         self._current_well = None
+        logger.info("Device '%s' disconnected", self._name)
 
     def is_connected(self) -> bool:
         return self._connected
@@ -62,9 +67,19 @@ class SimulatedDevice:
         self._maybe_inject_error("aspirate", well_id)
         self.move_to_well(well_id)
         self._status = DeviceStatus.BUSY
+        t0 = time.perf_counter()
         if self._aspirate_delay_s > 0:
             time.sleep(self._aspirate_delay_s)
+        elapsed = round((time.perf_counter() - t0) * 1000, 2)
         self._status = DeviceStatus.IDLE
+        logger.debug(
+            "Aspirated %.1f µL from %s (%.2fms)",
+            volume_ul,
+            well_id,
+            elapsed,
+            extra={"operation": "aspirate", "well_id": well_id,
+                   "volume_ul": volume_ul, "duration_ms": elapsed},
+        )
         return volume_ul  # simulated: always aspirates exact volume
 
     def dispense(
@@ -74,9 +89,19 @@ class SimulatedDevice:
         self._maybe_inject_error("dispense", well_id)
         self.move_to_well(well_id)
         self._status = DeviceStatus.BUSY
+        t0 = time.perf_counter()
         if self._dispense_delay_s > 0:
             time.sleep(self._dispense_delay_s)
+        elapsed = round((time.perf_counter() - t0) * 1000, 2)
         self._status = DeviceStatus.IDLE
+        logger.debug(
+            "Dispensed %.1f µL to %s (%.2fms)",
+            volume_ul,
+            well_id,
+            elapsed,
+            extra={"operation": "dispense", "well_id": well_id,
+                   "volume_ul": volume_ul, "duration_ms": elapsed},
+        )
         return volume_ul  # simulated: always dispenses exact volume
 
     # --- Internal helpers ---
@@ -88,5 +113,11 @@ class SimulatedDevice:
 
     def _maybe_inject_error(self, operation: str, well_id: str) -> None:
         if self._error_rate > 0 and random.random() < self._error_rate:
+            logger.warning(
+                "Injecting simulated %s error at well %s",
+                operation,
+                well_id,
+                extra={"operation": operation, "well_id": well_id},
+            )
             msg = f"Simulated {operation} error at well {well_id}"
             raise RuntimeError(msg)

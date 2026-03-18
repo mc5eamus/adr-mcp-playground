@@ -13,6 +13,12 @@ from app.api.websocket import router as websocket_router
 from app.api.audit import router as audit_router
 from app.api.auth import router as auth_router, seed_admin
 from app.config import settings
+from app.loggingConfig import setupLogging
+from app.middleware.request_id import RequestIdMiddleware
+from app.middleware.access_log import AccessLogMiddleware
+
+# Initialise structured logging as early as possible
+setupLogging()
 
 
 @asynccontextmanager
@@ -43,6 +49,10 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Logging middleware — order matters: RequestId outermost, then AccessLog
+    app.add_middleware(AccessLogMiddleware)
+    app.add_middleware(RequestIdMiddleware)
 
     app.include_router(plate_templates_router)
     app.include_router(devices_router)
