@@ -1,0 +1,21 @@
+# Ruff configuration — ADR-009: Establish Naming Conventions for Python Code
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming (ADR-009)
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "RUF",  # ruff-specific rules
+]
+
+[lint.pep8-naming]
+classmethod-decorators = ["classmethod", "pydantic.validator"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
